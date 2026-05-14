@@ -1,0 +1,191 @@
+package javapractical;
+import java.util.*;
+
+// Bank Account Class
+class BankAccount {
+
+    private int balance;
+
+    // Constructor
+    public BankAccount(int balance) {
+        this.balance = balance;
+    }
+
+    // Synchronized Deposit Method
+    public synchronized void deposit(int amount, String threadName) {
+
+        System.out.println(threadName + " is depositing ₹" + amount);
+
+        balance += amount;
+
+        try {
+            Thread.sleep(1000); // simulate processing time
+        } catch (InterruptedException e) {
+            System.out.println(e.getMessage());
+        }
+
+        System.out.println(threadName +
+                " completed deposit. Balance: ₹" + balance);
+    }
+
+    // Synchronized Withdraw Method
+    public synchronized void withdraw(int amount, String threadName) {
+
+        System.out.println(threadName +
+                " is trying to withdraw ₹" + amount);
+
+        if (balance >= amount) {
+
+            balance -= amount;
+
+            try {
+                Thread.sleep(1000); // simulate processing time
+            } catch (InterruptedException e) {
+                System.out.println(e.getMessage());
+            }
+
+            System.out.println(threadName +
+                    " withdrawal successful. Balance: ₹" + balance);
+
+        } else {
+
+            System.out.println(threadName +
+                    " withdrawal failed! Insufficient balance.");
+        }
+    }
+
+    // Get Balance Method
+    public int getBalance() {
+        return balance;
+    }
+}
+
+// Deposit Thread Class
+class DepositThread extends Thread {
+
+    private BankAccount account;
+    private int amount;
+
+    public DepositThread(BankAccount account,
+                         int amount,
+                         String name) {
+
+        super(name);
+
+        this.account = account;
+        this.amount = amount;
+    }
+
+    @Override
+    public void run() {
+        account.deposit(amount, getName());
+    }
+}
+
+// Withdraw Thread Class
+class WithdrawThread extends Thread {
+
+    private BankAccount account;
+    private int amount;
+
+    public WithdrawThread(BankAccount account,
+                          int amount,
+                          String name) {
+
+        super(name);
+
+        this.account = account;
+        this.amount = amount;
+    }
+
+    @Override
+    public void run() {
+        account.withdraw(amount, getName());
+    }
+}
+
+// Main Class
+public class Assignment2 {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        BankAccount account = new BankAccount(5000);
+
+        int choice;
+
+        do {
+
+            System.out.println("\n===== Bank Multithreading System =====");
+
+            System.out.println("1. Deposit Money");
+            System.out.println("2. Withdraw Money");
+            System.out.println("3. Check Balance");
+            System.out.println("4. Exit");
+
+            System.out.print("Enter choice: ");
+
+            choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+
+                    System.out.print("Enter deposit amount: ");
+
+                    int depositAmount = sc.nextInt();
+
+                    Thread depositThread = new DepositThread(
+                            account,
+                            depositAmount,
+                            "Online-Deposit"
+                    );
+
+                    depositThread.start();
+
+                    break;
+
+                case 2:
+
+                    System.out.print("Enter withdrawal amount: ");
+
+                    int withdrawAmount = sc.nextInt();
+
+                    Thread withdrawThread = new WithdrawThread(
+                            account,
+                            withdrawAmount,
+                            "ATM-Transaction"
+                    );
+
+                    withdrawThread.start();
+
+                    break;
+
+                case 3:
+
+                    System.out.println(
+                            "Current Balance: ₹" +
+                                    account.getBalance()
+                    );
+
+                    break;
+
+                case 4:
+
+                    System.out.println(
+                            "Exiting Banking System..."
+                    );
+
+                    break;
+
+                default:
+
+                    System.out.println("Invalid choice!");
+            }
+
+        } while (choice != 4);
+
+        sc.close();
+    }
+}

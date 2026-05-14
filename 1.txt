@@ -1,0 +1,252 @@
+package javapractical;
+
+import java.util.*;
+abstract class Person {
+    protected int id;
+    protected String name;
+    protected int age;
+
+    public Person(int id, String name, int age) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+    }
+
+    public abstract void displayDetails();
+}
+
+interface Billable {
+    double calculateBill();
+}
+
+class Doctor extends Person {
+    private String specialization;
+    private boolean available;
+
+    public Doctor(int id, String name, int age,
+                  String specialization, boolean available) {
+
+        super(id, name, age);
+        this.specialization = specialization;
+        this.available = available;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    @Override
+    public void displayDetails() {
+        System.out.println("Doctor ID: " + id +
+                ", Name: " + name +
+                ", Age: " + age +
+                ", Specialization: " + specialization +
+                ", Available: " + available);
+    }
+}
+
+class Patient extends Person implements Billable {
+
+    private String disease;
+    private double treatmentCost;
+
+    public Patient(int id, String name, int age,
+                   String disease, double treatmentCost) {
+
+        super(id, name, age);
+        this.disease = disease;
+        this.treatmentCost = treatmentCost;
+    }
+
+    @Override
+    public double calculateBill() {
+        return treatmentCost;
+    }
+
+    @Override
+    public void displayDetails() {
+        System.out.println("Patient ID: " + id +
+                ", Name: " + name +
+                ", Age: " + age +
+                ", Disease: " + disease);
+    }
+}
+
+class DoctorNotAvailableException extends Exception {
+
+    public DoctorNotAvailableException(String msg) {
+        super(msg);
+    }
+}
+
+class InvalidAppointmentDateException extends Exception {
+
+    public InvalidAppointmentDateException(String msg) {
+        super(msg);
+    }
+}
+
+class PatientNotFoundException extends Exception {
+
+    public PatientNotFoundException(String msg) {
+        super(msg);
+    }
+}
+
+public class Assignment1 {
+
+    static List<Patient> patients = new ArrayList<>();
+
+    public static void bookAppointment(Doctor doctor, Date date)
+            throws DoctorNotAvailableException,
+            InvalidAppointmentDateException {
+
+        if (!doctor.isAvailable()) {
+            throw new DoctorNotAvailableException(
+                    "Doctor is not available!");
+        }
+
+        Date today = new Date();
+
+        if (date.before(today)) {
+            throw new InvalidAppointmentDateException(
+                    "Invalid appointment date!");
+        }
+
+        System.out.println("Appointment booked successfully!");
+    }
+
+    public static Patient findPatient(int id)
+            throws PatientNotFoundException {
+
+        for (Patient p : patients) {
+
+            if (p.id == id) {
+                return p;
+            }
+        }
+
+        throw new PatientNotFoundException(
+                "Patient record not found!");
+    }
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        Doctor doctor = new Doctor(
+                101,
+                "Dr. Sharma",
+                45,
+                "Cardiologist",
+                true
+        );
+
+        int choice;
+
+        do {
+
+            System.out.println("\n===== Hospital Management System =====");
+            System.out.println("1. Display Doctor Details");
+            System.out.println("2. Add Patient");
+            System.out.println("3. Book Appointment");
+            System.out.println("4. Find Patient");
+            System.out.println("5. Generate Bill");
+            System.out.println("6. Exit");
+
+            System.out.print("Enter your choice: ");
+            choice = sc.nextInt();
+
+            try {
+
+                switch (choice) {
+
+                    case 1:
+
+                        doctor.displayDetails();
+                        break;
+
+                    case 2:
+
+                        System.out.print("Enter Patient ID: ");
+                        int id = sc.nextInt();
+                        sc.nextLine();
+
+                        System.out.print("Enter Name: ");
+                        String name = sc.nextLine();
+
+                        System.out.print("Enter Age: ");
+                        int age = sc.nextInt();
+                        sc.nextLine();
+
+                        System.out.print("Enter Disease: ");
+                        String disease = sc.nextLine();
+
+                        System.out.print("Enter Treatment Cost: ");
+                        double cost = sc.nextDouble();
+
+                        patients.add(
+                                new Patient(id, name, age,
+                                        disease, cost)
+                        );
+
+                        System.out.println(
+                                "Patient added successfully!");
+                        break;
+
+                    case 3:
+
+                        bookAppointment(doctor, new Date());
+                        break;
+
+                    case 4:
+
+                        System.out.print(
+                                "Enter Patient ID to search: ");
+
+                        int searchId = sc.nextInt();
+
+                        Patient found =
+                                findPatient(searchId);
+
+                        found.displayDetails();
+                        break;
+
+                    case 5:
+
+                        System.out.print(
+                                "Enter Patient ID for billing: ");
+
+                        int billId = sc.nextInt();
+
+                        Patient billPatient =
+                                findPatient(billId);
+
+                        System.out.println(
+                                "Total Bill Amount: " +
+                                        billPatient.calculateBill());
+
+                        break;
+
+                    case 6:
+
+                        System.out.println(
+                                "Thank you for using Hospital Management System.");
+                        break;
+
+                    default:
+
+                        System.out.println("Invalid choice!");
+                }
+
+            } catch (Exception e) {
+
+                System.out.println(
+                        "Error: " + e.getMessage());
+            }
+
+        } while (choice != 6);
+
+        sc.close();
+    }
+}

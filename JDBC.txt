@@ -1,0 +1,125 @@
+                                           DBConnection :
+
+package payroll;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+
+public class DBconnection {
+
+    static final String URL = "jdbc:mysql://localhost:3306/payroll_db";
+    static final String USER = "root";
+    static final String PASSWORD = "root123";
+
+    public static Connection getConnection() {
+
+        Connection con = null;
+
+        try {
+
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            con = DriverManager.getConnection(URL, USER, PASSWORD);
+
+            System.out.println("Database Connected!");
+
+        } catch (Exception e) {
+
+            System.out.println(e);
+        }
+
+        return con;
+    }
+}
+
+
+EMPLOYEE :
+
+package payroll;
+
+public class Employee {
+
+    int empId;
+    String name;
+    double salary;
+
+    public Employee(int empId, String name, double salary) {
+
+        this.empId = empId;
+        this.name = name;
+        this.salary = salary;
+    }
+}
+
+
+                                                PAYROLL :
+
+package payroll;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+
+public class Payroll {
+
+    public void addEmployee(Employee e) {
+
+        try {
+
+            Connection con = DBconnection.getConnection();
+
+            String query =
+                "INSERT INTO employee(emp_id,name,salary) VALUES(?,?,?)";
+
+            PreparedStatement ps =
+                con.prepareStatement(query);
+
+            ps.setInt(1, e.empId);
+            ps.setString(2, e.name);
+            ps.setDouble(3, e.salary);
+
+            ps.executeUpdate();
+
+            System.out.println("Employee Added Successfully!");
+
+            con.close();
+
+        } catch (Exception ex) {
+
+            System.out.println(ex);
+        }
+    }
+}
+
+
+                                           MAIN :
+
+package payroll;
+
+import java.util.Scanner;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Enter Employee ID:");
+        int id = sc.nextInt();
+
+        sc.nextLine();
+
+        System.out.println("Enter Employee Name:");
+        String name = sc.nextLine();
+
+        System.out.println("Enter Salary:");
+        double salary = sc.nextDouble();
+
+        Employee emp = new Employee(id, name, salary);
+
+        Payroll p = new Payroll();
+
+        p.addEmployee(emp);
+
+        sc.close();
+    }
+}

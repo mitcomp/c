@@ -1,0 +1,118 @@
+                                         VotingServlet.java :
+
+
+import java.io.IOException;
+import java.io.PrintWriter;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+@WebServlet("/VotingServlet")
+public class VotingServlet extends HttpServlet {
+
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+
+        String name = request.getParameter("name");
+        int age = Integer.parseInt(request.getParameter("age"));
+
+        out.println("<html><body>");
+
+        if (age >= 18) {
+            out.println("<h2>Hello " + name + ", you are eligible to vote ✅</h2>");
+        } else {
+            out.println("<h2>Hello " + name + ", you are NOT eligible to vote ❌</h2>");
+        }
+
+        out.println("</body></html>");
+    }
+}
+
+
+                                          Index.html :
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Voting Eligibility Checker</title>
+<style>
+body{
+font-family: Arial,sans-serif;
+background-color:black;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+
+}
+.container{
+background-color:white;
+padding:40px;
+border-radius:10px;
+width:350px;
+text-align:center;
+box-shadow: 0 0 20px rgba(255,255,255,0.2);
+}
+h2{
+color:black;
+margin-bottom:25px;
+}
+input[type="text"],
+input[type="number"]{
+width:90%;
+padding:10px;
+margin:10px 0;
+border:2px solid black;
+border-radius:5px;
+font-size:14px;
+background-color:white;
+color:black;
+}
+input[type="text"]:focus,
+input[type="number"]:focus{
+outline:none;
+border-color:grey;
+}
+input[type="submit"]{
+width:100%;
+padding:10px;
+margin-top:15px;
+background-color:black;
+color:white;
+border:none;
+border-radius:5px;
+font-size:14px;
+cursor:pointer;
+transition:0.3s;
+}
+
+input[type="submit"]:hover{
+background-color:#333;
+
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Voting Eligibility</h2>
+<form action="VotingServlet" method="post">
+<input type="text" name="username" placeholder="Enter your name" required>
+<input type="number" name="age" placeholder="Enter your age" required>
+<input type="submit" value="Ckeck Eligibility">
+
+
+</form>
+</div>
+
+</body>
+</html>
+
+
+
